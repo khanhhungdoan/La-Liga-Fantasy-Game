@@ -4,6 +4,56 @@ import { SquadProvider, useSquad } from './context/SquadContext';
 import { UsersIcon, MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { StarIcon } from '@heroicons/react/24/solid';
 
+function SquadDrawer({ onClose }: { onClose: () => void }) {
+  const { squad, removeFromSquad, totalPrice, remainingBudget } = useSquad();
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
+      {/* Clicks inside the panel must not reach the backdrop, which closes it */}
+      <aside
+        role="dialog"
+        aria-label="My Squad"
+        className="w-full max-w-md h-full bg-white shadow-2xl p-8 flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-3xl font-black">My Squad</h2>
+          <button onClick={onClose} aria-label="Close squad">
+            <XMarkIcon className="w-8 h-8" />
+          </button>
+        </div>
+
+        {squad.length === 0 ? (
+          <p className="flex-1 text-xl text-gray-600">No players yet. Add some from the list!</p>
+        ) : (
+          <ul className="flex-1 overflow-y-auto divide-y">
+            {squad.map(player => (
+              <li key={player.id} className="py-4 flex justify-between items-center gap-4">
+                <div>
+                  <p className="text-xl font-bold">{player.name}</p>
+                  <p className="text-gray-600">{player.position} · {player.club} · {player.price.toFixed(1)}M</p>
+                </div>
+                <button
+                  onClick={() => removeFromSquad(player.id)}
+                  aria-label={`Remove ${player.name}`}
+                  className="px-4 py-2 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600"
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="pt-6 border-t text-xl font-bold">
+          <p>Total: {totalPrice.toFixed(1)}M</p>
+          <p>Remaining: {remainingBudget.toFixed(1)}M</p>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
 function Header() {
   const { totalItems, remainingBudget } = useSquad();
   const [squadOpen, setSquadOpen] = useState(false);
@@ -27,7 +77,7 @@ function Header() {
             </div>
             <button
               onClick={() => setSquadOpen(true)}
-              className="bg-gradient-to-r from-yellow-400 to-orange-500 text-primary px-10 py-6 rounded-3xl shadow-2xl flex items-center gap-5 font-black text-2xl hover:scale-110 hover:shadow-yellow-500/50 transition-all"
+              className="relative bg-gradient-to-r from-yellow-400 to-orange-500 text-primary px-10 py-6 rounded-3xl shadow-2xl flex items-center gap-5 font-black text-2xl hover:scale-110 hover:shadow-yellow-500/50 transition-all"
             >
               <UsersIcon className="w-10 h-10" />
               My Squad
@@ -186,4 +236,4 @@ function App() {
   );
 }
 
-export default App;
+export default App;

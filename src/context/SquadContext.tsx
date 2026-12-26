@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useReducer, useState } from "react";
+import { createContext, useContext, useReducer, type ReactNode } from "react";
 import { Player, BUDGET } from '../data';
 
 type SquadState = Player[];
@@ -58,4 +58,4 @@ export const useSquad = () => {
   const context = useContext(SquadContext);
   if (!context) throw new Error('useSquad must be used within SquadProvider');
   return context;
-};
+};
